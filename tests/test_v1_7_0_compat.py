@@ -6,7 +6,10 @@
   on the repository's own testdocs and on a fixed audit sample; this
   release must reproduce them byte for byte.  The CLI pins its stdout
   and its generated report files to LF line endings and prints report
-  paths with forward slashes, so these comparisons hold on every host.
+  paths with forward slashes, so these comparisons hold on every host;
+  Windows runners check the tree out with core.autocrlf=true, so the
+  expected side is folded back to LF while the produced side is
+  compared raw.
 - The wheel carries the new entry point: built into a fresh folder and
   installed into a fresh virtualenv, the ``sieve-referee-diff`` command
   runs and exits with the documented codes.
@@ -41,11 +44,24 @@ def _run_cli(args, cwd):
         capture_output=True, cwd=str(cwd))
 
 
+def _reference_bytes(name):
+    """Reference bytes with checkout-induced CRLF folded back to LF.
+
+    Windows runners check the tree out with core.autocrlf=true, so the
+    LF-only reference files land on disk as CRLF.  That rewrite is git's
+    checkout artifact, not a property of the 1.6.0 distribution, whose
+    bytes are LF-only like the CLI output side this release pins.  The
+    produced side is compared raw, so a CRLF regression in the CLI would
+    still fail the byte identity.
+    """
+    return (REFERENCES / name).read_bytes().replace(b"\r\n", b"\n")
+
+
 class TestExistingCliByteIdentity(unittest.TestCase):
     """既存の平らな CLI の出力は 1.6.0 とバイト一致する(代表の入力で試験)。"""
 
     def test_pair_lane_json_matches_the_1_6_0_distribution(self):
-        expected = (REFERENCES / "cli_json.json").read_bytes()
+        expected = _reference_bytes("cli_json.json")
         try:
             proc = _run_cli(["./testdocs", "--json"], REPO_ROOT)
         finally:
@@ -54,7 +70,7 @@ class TestExistingCliByteIdentity(unittest.TestCase):
         self.assertEqual(proc.stdout, expected)
 
     def test_standalone_report_matches_the_1_6_0_distribution(self):
-        expected = (REFERENCES / "cli_standalone.html").read_bytes()
+        expected = _reference_bytes("cli_standalone.html")
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "reports"
             proc = _run_cli(["./testdocs", "--standalone",
@@ -84,7 +100,7 @@ class TestExistingCliByteIdentity(unittest.TestCase):
                 shutil.rmtree(REPO_ROOT / "reports", ignore_errors=True)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(proc.stdout,
-                             (REFERENCES / "audit_json.json").read_bytes())
+                             _reference_bytes("audit_json.json"))
             try:
                 proc = _run_cli([str(docs), "--audit", "--audit-tags",
                                  str(tags_path)], REPO_ROOT)
@@ -92,7 +108,7 @@ class TestExistingCliByteIdentity(unittest.TestCase):
                 shutil.rmtree(REPO_ROOT / "reports", ignore_errors=True)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(proc.stdout,
-                             (REFERENCES / "audit_human.txt").read_bytes())
+                             _reference_bytes("audit_human.txt"))
 
 
 class TestWheelCarriesTheDiffEntryPoint(unittest.TestCase):
