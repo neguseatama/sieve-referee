@@ -33,6 +33,7 @@ Repository = "https://github.com/neguseatama/sieve-referee.git"
 
 [project.scripts]
 sieve-referee = "sieve_referee.cli:main"
+sieve-referee-diff = "sieve_referee.diff_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

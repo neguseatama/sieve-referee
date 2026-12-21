@@ -159,8 +159,8 @@ sieve-referee ./target_documents -j 4
 | `--json-file` | 文字列 | 判定結果を指定パスのJSONファイルへ保存 |
 | `--fail-on-risk` | フラグ | `RED`シグナルが1件でもあれば終了コード`1`で終了 |
 | `-j`, `--jobs` | 整数 | 評価に使うワーカープロセス数（デフォルト: CPUコア数） |
-| `--spans` | フラグ | 説明層: `--json` / `--json-file` の payload に `spans` キーを追加し、ペアごとに依頼書 §3.2 の winnowing 指紋が見つけた一致区間（k=8 文字・w=5・最小 16 文字・blake2b・PYTHONHASHSEED 非依存）を RAW ファイル原文の位置（NFKC 対応表で逆引き）で示す。本文を変えるフラグ（`--exclude-quotes` / `--exclude-bibliography` / `--base`）とは併用不可。指定しない限り出力は1バイトも変わらない |
-| `--base` | 文字列 | 基準文書ディレクトリ（`.txt`）。依頼書 §3.3 の 2 義務: （1）ここにある文書は評価宇宙から完全に除外される（結果・クラスタに現れないため、共通テンプレートによる無実のペアのクラスタ昇格が起きない）＋（2）各提出物の中にある基準文書と一致する区間（§3.2 winnowing 指紋が見つけた一致を完全一致域まで延長・16 文字以上）を評価の前に取り除く（課題文を引用しているだけの提出物どうしが似ていると判定されなくなる）。fail-closed: ディレクトリが不在・空・読めないファイルを含む、または対象文書と名前が衝突する場合は終了コード`2` |
+| `--spans` | フラグ | 説明層: `--json` / `--json-file` の payload に `spans` キーを追加し、ペアごとにwinnowing 指紋が見つけた一致区間（k=8 文字・w=5・最小 16 文字・blake2b・PYTHONHASHSEED 非依存）を RAW ファイル原文の位置（NFKC 対応表で逆引き）で示す。本文を変えるフラグ（`--exclude-quotes` / `--exclude-bibliography` / `--base`）とは併用不可。指定しない限り出力は1バイトも変わらない |
+| `--base` | 文字列 | 基準文書ディレクトリ（`.txt`）。次の 2 義務: （1）ここにある文書は評価宇宙から完全に除外される（結果・クラスタに現れないため、共通テンプレートによる無実のペアのクラスタ昇格が起きない）＋（2）各提出物の中にある基準文書と一致する区間（winnowing 指紋が見つけた一致を完全一致域まで延長・16 文字以上）を評価の前に取り除く（課題文を引用しているだけの提出物どうしが似ていると判定されなくなる）。fail-closed: ディレクトリが不在・空・読めないファイルを含む、または対象文書と名前が衝突する場合は終了コード`2` |
 | `--exclude-quotes` | フラグ | 比較前に引用（内側10文字以上の「…」対）を除去する。既定は無効（指定しない限り出力は1バイトも変わらない） |
 | `--exclude-bibliography` | フラグ | 比較前に参考文献節（参考文献 / 引用文献 / References / Bibliography / Works Cited / Literature Cited の6種見出し語彙・Latinは大文字小文字を無視して一致、その行から文書末尾まで）を除去する。既定は無効（指定しない限り出力は1バイトも変わらない）。2つの除外は独立したフラグ（結合エイリアス無し）。両方指定時は参考文献を先に、次に引用を除去する |
 
@@ -281,6 +281,35 @@ sieve-referee ./draft_dir --audit --audit-tags tags.json --fail-on-unverified
 
 ---
 
+---
+
+## 🔎 版の比較の観測（`sieve-referee-diff`）
+
+`sieve-referee-diff OLD NEW` は、同じ文書の 2 つの版（`.txt` / `.md`）を文単位で比べ、数値・日付・否定・全称・出典・括弧書き・追加・削除の観点で、何が変わったかを確認の順に並べます。対応づけは決定論的（変更なし → 移動 → 正規化のみ → 厳密な有理数の 2-gram 類似度の下限 1/2）で、変わった文には閉じた語彙の観測タグが付きます（事実だけ・判定なし）:
+
+| タグ | 報告する事実 |
+|---|---|
+| `NUMBER_CHANGED` | 値（数字＋単位: `%`、`割`、`円`、`人`、`件`、`kg`、`km`、`m` など）の多重集合が違う。細目に削除・追加された値の一覧 |
+| `DATE_CHANGED` | 日付（`YYYY年M月D日`、`YYYY年`、`M月D日`、`YYYY-MM-DD`、`YYYY/MM/DD`）の多重集合が違う |
+| `POLARITY_FLIPPED` | 否定語（`ない`、`ません`、`not`、`cannot` など）の出現数の偶奇が違う |
+| `QUANTIFIER_CHANGED` | 全称・強意の語彙の出現集合が違う（細目に `removed` / `added`） |
+| `CITATION_CHANGED` | URL・番号の参照（`[1]`）・注釈の記号（`※`、`*` で始まる行）が違う |
+| `PARENTHETICAL_CHANGED` | 括弧書き `(...)` の集合が違う（条件・サンプル数・出典は括弧に書かれがちです） |
+| `HEADING_CHANGED` | Markdown 見出しの本文が違う。細目に、その見出し配下の新しい文の数 |
+| `NORMALIZATION_ONLY` | NFKC・空白の正規化の後に完全一致（全角/半角・空白・改行の違いだけ） |
+| `ADDED_SENTENCE` / `REMOVED_SENTENCE` | 新（または旧）にだけある文 |
+
+```bash
+# 確認の順路（キュー）: タグで絞り込み、タグの数の多い順にも並べ替えられます
+sieve-referee-diff ./draft_v1.txt ./draft_v2.txt --lang ja
+sieve-referee-diff ./old_dir ./new_dir --only NUMBER_CHANGED --json-file diff.json
+
+# 確認の状態（文ごとの pending/checked）を次の版の比較へ引き継ぐ
+sieve-referee-diff ./v2.txt ./v3.txt --review state.json --review-out next.json
+```
+
+体裁だけの変化（全角/半角・空白）は `NORMALIZATION_ONLY` として対になり、`--only NORMALIZATION_ONLY` だけで一覧できます。ディレクトリを渡すと同じ名前のファイルどうしを比べます。確認の状態は文のハッシュで引き継がれるので、前に checked にした文は次の比較でも checked のままです。タグのない変更も変更です — タグは記録された事実で、タグがないことは変化がないことを意味しません。
+
 ## 📚 ドキュメント
 
 - 🔌 [API & 統合ガイド](docs/INTEGRATION.md) — Pythonライブラリ、またはFastAPIマイクロサービスとしての利用方法
@@ -291,3 +320,5 @@ sieve-referee ./draft_dir --audit --audit-tags tags.json --fail-on-unverified
 ## 📄 ライセンス
 
 MIT License。詳細は [LICENSE](LICENSE) を参照してください。
+
+Copyright (c) 2026 Kai IWASAKI
