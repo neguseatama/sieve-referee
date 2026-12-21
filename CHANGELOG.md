@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `NORMALIZATION_ONLY` and can be listed alone with
   `--only NORMALIZATION_ONLY`.
 
+### Fixed
+- stdout, the JSON report file and the generated report files write LF
+  line endings on every OS and report path messages print forward
+  slashes, so the captured 1.6.0 bytes hold on Windows as well.
+
 ## [1.6.0] - 2026-11-09
 
 ### Added
