@@ -1,0 +1,10 @@
+{
+  "sieve_referee/base_strip.py": 7,
+  "sieve_referee/citations.py": 1,
+  "sieve_referee/evaluator.py": 5,
+  "sieve_referee/explain.py": 3,
+  "sieve_referee/fingerprint.py": 2,
+  "tests/test_v1_5_1_hardening.py": 5,
+  "tests/test_v1_5_2_probes.py": 1,
+  "tests/test_v1_6_0_m2.py": 14
+}
