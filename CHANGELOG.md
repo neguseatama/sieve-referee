@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-21
+
+### Added
+- Version diff lane: the new `sieve-referee-diff` command compares two
+  revisions of the same document sentence by sentence and lines up the
+  changes in review order with a closed set of observation tags
+  (numbers, dates, negation, quantifiers, citations, parentheticals,
+  headings, additions, removals).
+- Review state: the `pending`/`checked` state per sentence carries over
+  between revisions through `--review` / `--review-out`, and existing
+  audit tagfiles (`backing`/`scope`) inherit the same way.
+- Queue control: `--only TAG` filters the queue by tag and
+  `--order density` sorts by the number of tags; directories are
+  compared file by file under the same name.
+- Styling-only changes (full-width/half-width digits, spacing) pair as
+  `NORMALIZATION_ONLY` and can be listed alone with
+  `--only NORMALIZATION_ONLY`.
+
+### Fixed
+- stdout, the JSON report file and the generated report files write LF
+  line endings on every OS and report path messages print forward
+  slashes, so the captured 1.6.0 bytes hold on Windows as well.
+
 ## [1.6.0] - 2026-11-09
 
 ### Added

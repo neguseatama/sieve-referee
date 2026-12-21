@@ -1,4 +1,4 @@
-# Sieve Referee v1.6.0
+# Sieve Referee v1.7.0
 
 English | [日本語](README.ja.md)
 
@@ -126,8 +126,8 @@ from sieve_referee import batch_evaluate
 results = batch_evaluate(
     documents,
     base_documents={"assignment.txt": assignment_text},
-    # §3.3, BOTH obligations: the base never enters the universe AND each
-    # submission's base-matching spans (found through the §3.2 winnowing
+    # BOTH obligations: the base never enters the universe AND each
+    # submission's base-matching spans (found through the winnowing
     # fingerprint, >= 16 characters) are removed before the comparison.
     exclude_quotes=True,        # strip 「…」 pairs with 10+ inner characters
     exclude_bibliography=True,  # strip the six bibliography heading sections
@@ -154,7 +154,7 @@ judgment. `nfkc_starts(original)` builds the deterministic NFKC position map
 (`norm_text, starts` — normalized range `[s, e)` recovers
 `original[starts[s]:starts[e]]`, covering both decomposition (か+U+3099 → が)
 and expansion (U+FB01 → fi)); `explain_results(documents, results)` returns,
-for every pair, the matched spans found by the M2 request §3.2 winnowing
+for every pair, the matched spans found by the winnowing
 fingerprint (`sieve_referee.fingerprint`: k=8 characters, w=5, minimum
 match length 16 characters, blake2b digests — output is independent of
 PYTHONHASHSEED) with positions into the texts as passed in. This is the
@@ -208,8 +208,8 @@ sieve-referee ./target_documents -j 4
 | `--json-file` | string | Save results as JSON to the given path |
 | `--fail-on-risk` | flag | Exit with status code `1` if any `RED` signal is found |
 | `-j`, `--jobs` | int | Number of worker processes for evaluation (default: CPU count) |
-| `--spans` | flag | Explanation layer: add a `spans` key to the `--json` / `--json-file` payload — per pair, the match spans found by the §3.2 winnowing fingerprint (k=8 chars, w=5, minimum 16 chars; blake2b, PYTHONHASHSEED-independent) with positions into the RAW file text (NFKC mapped back). Cannot be combined with any flag that changes the judged text (`--exclude-quotes` / `--exclude-bibliography` / `--base`). Without the flag the output is byte-identical |
-| `--base` | string | Base-documents directory (`.txt`), both §3.3 obligations: (1) those documents are excluded from the evaluation universe entirely — they never appear in results or clusters (a shared assignment template can no longer escalate innocent pairs via cluster promotion), and (2) each submission's base-matching spans (found through the §3.2 winnowing fingerprint, extended to the verbatim run, at least 16 characters) are removed before the comparison. Fail-closed: a missing, empty or partially unreadable base directory, or a name colliding with a target document, exits with status `2` |
+| `--spans` | flag | Explanation layer: add a `spans` key to the `--json` / `--json-file` payload — per pair, the match spans found by the winnowing fingerprint (k=8 chars, w=5, minimum 16 chars; blake2b, PYTHONHASHSEED-independent) with positions into the RAW file text (NFKC mapped back). Cannot be combined with any flag that changes the judged text (`--exclude-quotes` / `--exclude-bibliography` / `--base`). Without the flag the output is byte-identical |
+| `--base` | string | Base-documents directory (`.txt`), both obligations: (1) those documents are excluded from the evaluation universe entirely — they never appear in results or clusters (a shared assignment template can no longer escalate innocent pairs via cluster promotion), and (2) each submission's base-matching spans (found through the winnowing fingerprint, extended to the verbatim run, at least 16 characters) are removed before the comparison. Fail-closed: a missing, empty or partially unreadable base directory, or a name colliding with a target document, exits with status `2` |
 | `--exclude-quotes` | flag | Remove quotations (「…」 pairs with at least 10 inner characters) before comparison. Default OFF: without the flag the output is byte-identical |
 | `--exclude-bibliography` | flag | Remove bibliography sections (a heading line equal to one of 参考文献 / 引用文献 / References / Bibliography / Works Cited / Literature Cited, case-insensitively, excludes the rest of the document) before comparison. Default OFF: without the flag the output is byte-identical. The two exclusions are independent flags (no combined alias); when both are given the bibliography is removed first, then the quotes |
 
@@ -331,6 +331,35 @@ Known limits: universal phrasings outside the vocabulary are missed (false-negat
 
 ---
 
+---
+
+## 🔎 Version Diff — Compare Two Revisions (`sieve-referee-diff`)
+
+`sieve-referee-diff OLD NEW` compares two versions of the same document (`.txt` / `.md`) sentence by sentence and lines up what changed in review order: where the numbers, dates, negation, universal quantifiers, citations, parentheticals, additions and removals are. The pairing is deterministic (unchanged → moved → normalization-only → a strict-rational 2-gram similarity floor of 1/2) and every changed sentence carries a closed set of observation tags — facts only, no judgment:
+
+| Tag | What it reports |
+|---|---|
+| `NUMBER_CHANGED` | The multiset of values (digits + unit such as `%`, `割`, `円`, `人`, `件`, `kg`, `km`, `m`) differs; details list the removed and added values |
+| `DATE_CHANGED` | The multiset of dates (`YYYY年M月D日`, `YYYY年`, `M月D日`, `YYYY-MM-DD`, `YYYY/MM/DD`) differs |
+| `POLARITY_FLIPPED` | The even/odd count of negation words (`ない`, `ません`, `not`, `cannot`, ...) differs |
+| `QUANTIFIER_CHANGED` | The set of universal/intensifier vocabulary occurrences differs (details list `removed` / `added`) |
+| `CITATION_CHANGED` | URLs, numbered references (`[1]`) or annotation marks (`※`, `*`-starting lines) differ |
+| `PARENTHETICAL_CHANGED` | Parenthetical `(…)` spans differ (conditions, sample sizes, sources often live in parentheses) |
+| `HEADING_CHANGED` | A Markdown heading's text differs; details carry the number of sentences under the new heading |
+| `NORMALIZATION_ONLY` | Old and new match exactly after NFKC + whitespace normalization (full-width/half-width, spacing, line breaks) |
+| `ADDED_SENTENCE` / `REMOVED_SENTENCE` | A sentence only the new (or the old) version has |
+
+```bash
+# Review queue: filtered by tag, or ordered by the number of tags
+sieve-referee-diff ./draft_v1.txt ./draft_v2.txt --lang ja
+sieve-referee-diff ./old_dir ./new_dir --only NUMBER_CHANGED --json-file diff.json
+
+# Carry the review state (pending/checked per sentence) to the next revision
+sieve-referee-diff ./v2.txt ./v3.txt --review state.json --review-out next.json
+```
+
+Styling-only changes (full-width/half-width, spacing) pair as `NORMALIZATION_ONLY` and can be listed alone with `--only NORMALIZATION_ONLY`. Directories are compared file by file under the same name. The review state (`pending`/`checked`) inherits by sentence hash, so a sentence you already checked stays checked in the next comparison. A change without any tag is still a change — tags are recorded facts, and their absence is not a clean bill.
+
 ## ⚠️ Known Limitation: Threshold Calibration Is Japanese-Specific
 
 All four thresholds (`H1 = 0.35`, `H2 = 0.80`, `H3 = 0.45`, cluster size `≥ 3`)
@@ -368,3 +397,5 @@ Additionally, the `reason` string of the **pair-evaluation lane** (`EvaluationRe
 ## 📄 License
 
 MIT License. See [LICENSE](LICENSE).
+
+Copyright (c) 2026 Kai IWASAKI

@@ -6,13 +6,20 @@ on:
   pull_request:
     branches: ["main"]
 
+# The CLI reports and the audit worksheet print Japanese text; a runner
+# console with a legacy codepage must not turn that into a
+# UnicodeEncodeError before the output leaves the process.
+env:
+  PYTHONUTF8: "1"
+
 jobs:
   test:
-    name: Test (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.10", "3.11", "3.12"]
 
     steps:
@@ -24,16 +31,47 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # The wheel-distribution test builds with --no-build-isolation, so the
+      # build backend must exist here before the test run starts.
+      - name: Install setuptools
+        run: pip install "setuptools>=77"
+
       # Sieve Referee's core engine has zero external dependencies by design,
       # so there is no `pip install -r requirements.txt` step here on purpose.
       - name: Install package
         run: pip install .
 
       - name: Run unit tests
-        run: python3 -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -v
 
       - name: CLI smoke test
-        run: python3 -m sieve_referee.cli ./testdocs --json
+        run: python -m sieve_referee.cli ./testdocs --json
+
+      - name: Diff CLI smoke test
+        run: python -m sieve_referee.diff_cli testdocs/report_a.txt testdocs/report_b.txt --lang ja
+
+      - name: Public-text watch
+        run: python tools/check_public_text.py
+
+  commit-messages:
+    name: Commit messages (public-text watch)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Public-text watch on the pull request's commit messages
+        run: |
+          fail=0
+          for sha in $(git rev-list origin/main..HEAD); do
+            git log -1 --format=%B "$sha" > msg.txt
+            python tools/check_public_text.py --text msg.txt || fail=1
+          done
+          exit $fail
 
   benchmark:
     name: Benchmark (smoke test)
@@ -52,4 +90,4 @@ jobs:
           python-version: "3.12"
 
       - name: Run benchmark.py
-        run: python3 scripts/benchmark.py testdocs
+        run: python scripts/benchmark.py testdocs

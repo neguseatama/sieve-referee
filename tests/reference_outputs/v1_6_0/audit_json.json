@@ -1,0 +1,53 @@
+{
+  "results": [],
+  "audit": {
+    "lang": "ja",
+    "vocab_sha256": "77d1258ed86a30de952ee9f43cc3bdab0e8f13870f435308b9782c514a8442c1",
+    "vocab_count": 21,
+    "modifier_vocab_sha256": "4215c12b85105f8acfe00ed5d3a95ceebf232cca55b9f2fcc05b5b9da4301431",
+    "modifier_vocab_count": 17,
+    "documents": [
+      {
+        "item_id": "claim.txt",
+        "char_count": 66,
+        "sentence_count": 4,
+        "candidates": [
+          {
+            "seq": 1,
+            "start": 0,
+            "end": 24,
+            "patterns": [
+              "すべて"
+            ],
+            "sentence_sha256": "def51f67bcf19d0d6cb57b84e36a867402bf1313efc238f989eacf015a3e3e9b",
+            "scope_hint": "universal",
+            "certainty_markers": [],
+            "backing": "theorem",
+            "scope": "universal",
+            "signal": "GREEN",
+            "pattern_name": "THEOREM_BACKED_UNIVERSAL",
+            "reason": "定理(古典定理・閉形式導出)により裏づけられた全称文です。",
+            "evidence": null
+          }
+        ],
+        "signal_counts": {
+          "GREEN": 1,
+          "YELLOW": 0,
+          "RED": 0
+        },
+        "unverified_remaining": 0,
+        "certainty_flagged": 0
+      }
+    ],
+    "tag_counts": {
+      "theorem": 1,
+      "enumerated": 0,
+      "sample": 0,
+      "unbacked": 0
+    },
+    "unverified_remaining": 0,
+    "certainty_flagged": 0,
+    "unused_tags": []
+  }
+}
+Standard HTML report generated: reports/sieve_dashboard.html

@@ -78,7 +78,23 @@ def resolve_audit_lang(documents: dict, lang: str) -> str:
     return "ja" if kana / total >= 0.05 else "en"
 
 
+def _pin_stdout_to_lf():
+    """stdout の改行を全 OS で LF に固定する。
+
+    1.6.0 配布物から採取した参照出力は LF で保存してある。Windows の
+    パイプは既定で書き込み時に \n を \r\n に変換するため、変換を止め
+    ないとバイト一致が崩れる。Linux では書き込み変換が無いので出力は
+    1 バイトも変わらない。reconfigure を持たないストリーム（テストの
+    入れ替え用ストリームなど）はそのまま残す。
+    """
+    try:
+        sys.stdout.reconfigure(newline="\n")
+    except AttributeError:
+        pass
+
+
 def main():
+    _pin_stdout_to_lf()
     parser = argparse.ArgumentParser(description="sieve_referee: Deterministic Text Plagiarism Screening Engine")
     parser.add_argument("target_dir", type=str, help="Target directory containing .txt files")
     parser.add_argument("--output-dir", type=str, default="reports")
@@ -239,10 +255,11 @@ def main():
             payload = [result_to_dict(r) for r in results]
         payload = _with_skipped(payload, skipped)
         payload = _with_spans(payload, spans_payload)
-        out_json_path.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        print(f"JSON report saved to: {out_json_path}")
+        # newline="\n": 生成物の改行を全 OS で LF に固定する（Linux では
+        # 既存の出力と 1 バイトも変わらない）。
+        with open(out_json_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(payload, ensure_ascii=False, indent=2))
+        print(f"JSON report saved to: {out_json_path.as_posix()}")
 
     if audit_enabled and not args.json:
         print(format_audit_report(audit_report))
@@ -263,16 +280,18 @@ def main():
     if args.standalone:
         out_file = output_dir / "sieve_dashboard_standalone.html"
         generate_standalone_dashboard_html(results, diff_map, out_file)
-        print(f"Standalone HTML report generated: {out_file}")
+        print(f"Standalone HTML report generated: {out_file.as_posix()}")
     else:
         diff_dir = output_dir / "diff_htmls"
         diff_dir.mkdir(exist_ok=True)
         for pair_key, diff_html_str in diff_map.items():
-            (diff_dir / f"{pair_key}.html").write_text(diff_html_str, encoding="utf-8")
+            with open(diff_dir / f"{pair_key}.html", "w", encoding="utf-8",
+                      newline="\n") as fh:
+                fh.write(diff_html_str)
         out_file = output_dir / "sieve_dashboard.html"
         file_names = list(doc_dict.keys())
         generate_dashboard_html(results, indirect_chains, file_names, out_file, skipped=skipped)
-        print(f"Standard HTML report generated: {out_file}")
+        print(f"Standard HTML report generated: {out_file.as_posix()}")
 
     has_red_risk = any(
         (r.evaluation_signal.value if hasattr(r.evaluation_signal, "value") else str(r.evaluation_signal)) == "RED"

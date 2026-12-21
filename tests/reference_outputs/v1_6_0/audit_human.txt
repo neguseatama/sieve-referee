@@ -1,0 +1,12 @@
+=== Quantifier Audit (量化子監査) ===
+vocab: 21 patterns, sha256: 77d1258ed86a30de952ee9f43cc3bdab0e8f13870f435308b9782c514a8442c1
+modifiers: 17 patterns, sha256: 4215c12b85105f8acfe00ed5d3a95ceebf232cca55b9f2fcc05b5b9da4301431
+documents: 1, candidates: 1, GREEN: 1, YELLOW: 0, RED: 0, certainty-flagged: 0
+UNVERIFIED REMAINING: 0
+--- claim.txt (chars=66, sentences=4) ---
+  [1] pos 0-24 patterns=すべて hint=universal scope=universal backing=theorem -> GREEN THEOREM_BACKED_UNIVERSAL
+      text: この手法はすべての入力に対して正しい結果を返す。
+      sha256: def51f67bcf19d0d6cb57b84e36a867402bf1313efc238f989eacf015a3e3e9b
+      reason: 定理(古典定理・閉形式導出)により裏づけられた全称文です。
+unused tags: none
+Standard HTML report generated: reports/sieve_dashboard.html

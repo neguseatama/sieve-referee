@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sieve-referee"
-version = "1.6.0"
+version = "1.7.0"
 description = "Deterministic, zero-dependency plagiarism and text structure screening engine"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -33,6 +33,7 @@ Repository = "https://github.com/neguseatama/sieve-referee.git"
 
 [project.scripts]
 sieve-referee = "sieve_referee.cli:main"
+sieve-referee-diff = "sieve_referee.diff_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

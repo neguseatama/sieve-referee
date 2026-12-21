@@ -65,7 +65,10 @@ def generate_dashboard_html(results, indirect_chains, file_names, output_path: P
 <h1>Dashboard</h1>
 {skip_line}{alerts if alerts else '<p>NO_ALERTS</p>'}
 </body></html>"""
-    output_path.write_text(html_content, encoding="utf-8")
+    # newline="\n": 生成物の改行を全 OS で LF に固定する（参照出力は LF で
+    # 保存してある。Linux では 1 バイトも変わらない）。
+    with open(output_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(html_content)
 
 
 def generate_standalone_dashboard_html(results, diff_map, output_path: Path) -> None:
@@ -88,4 +91,5 @@ def generate_standalone_dashboard_html(results, diff_map, output_path: Path) -> 
 const EMBEDDED_DIFFS = {embedded_json};
 </script>
 </body></html>"""
-    output_path.write_text(html_content, encoding="utf-8")
+    with open(output_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(html_content)
