@@ -34,7 +34,7 @@ jobs:
       # The wheel-distribution test builds with --no-build-isolation, so the
       # build backend must exist here before the test run starts.
       - name: Install setuptools
-        run: pip install setuptools
+        run: pip install "setuptools>=77"
 
       # Sieve Referee's core engine has zero external dependencies by design,
       # so there is no `pip install -r requirements.txt` step here on purpose.
