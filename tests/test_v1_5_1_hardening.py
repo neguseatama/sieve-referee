@@ -266,7 +266,10 @@ class TestSkippedFiles(unittest.TestCase):
         (tdp / "blank.txt").write_text("   \n\t  \n", encoding="utf-8")
         (tdp / "bad.txt").write_bytes(b"\x81\x7f" * 3)  # 5 エンコーディング全失敗を実測済み
         (tdp / "noperm.txt").write_text("読めるはずの内容", encoding="utf-8")
-        os.chmod(tdp / "noperm.txt", 0o000)
+        # 読み取り拒否は POSIX でのみ作れる: Windows の os.chmod は書き込み
+        # 保護の変更しかできず、読み取りは許可されたままになる。
+        if os.name != "nt":
+            os.chmod(tdp / "noperm.txt", 0o000)
 
     def test_rft05_skipped_files_listed_with_reasons(self):
         with tempfile.TemporaryDirectory() as td:
@@ -278,19 +281,29 @@ class TestSkippedFiles(unittest.TestCase):
             self.assertIsInstance(payload, dict)
             self.assertIn("skipped", payload)
             self.assertIn("results", payload)
-            self.assertEqual(len(payload["results"]), 1)  # ok1 vs ok2 のみ
             skipped = payload["skipped"]
-            self.assertEqual(len(skipped), 4)
+            # POSIX では noperm.txt は読めない: results は ok1 vs ok2 のみで
+            # 1 件、スキップは 4 件。Windows では os.chmod が読み取りを奪え
+            # ないため noperm.txt も通常文書として評価され、文書 3 件の全
+            # ペアで results 3 件、スキップは 3 件になる。
+            if os.name == "nt":
+                self.assertEqual(len(payload["results"]), 3)
+                self.assertEqual(len(skipped), 3)
+            else:
+                self.assertEqual(len(payload["results"]), 1)  # ok1 vs ok2 のみ
+                self.assertEqual(len(skipped), 4)
+                self.assertEqual(
+                    {e["path"]: e["reason"] for e in skipped}.get("noperm.txt"),
+                    "unreadable")
             by_path = {e["path"]: e["reason"] for e in skipped}
             self.assertEqual(by_path.get("empty.txt"), "empty_input")
             self.assertEqual(by_path.get("blank.txt"), "empty_input")
             self.assertEqual(by_path.get("bad.txt"), "unreadable")
-            self.assertEqual(by_path.get("noperm.txt"), "unreadable")
-            self.assertIn("Skipped 4 file(s)", cp.stderr)
+            self.assertIn("Skipped %d file(s)" % len(skipped), cp.stderr)
             self.assertNotIn("Skipped", cp.stdout)  # stdout は機械可読を維持
             # ダッシュボードにも 1 行が出る
             dash = (tdp / "rep" / "sieve_dashboard.html").read_text(encoding="utf-8")
-            self.assertIn("Skipped 4 file(s)", dash)
+            self.assertIn("Skipped %d file(s)" % len(skipped), dash)
 
     def test_rft06_skip_reasons_stay_in_closed_vocab(self):
         with tempfile.TemporaryDirectory() as td:

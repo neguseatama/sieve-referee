@@ -4,7 +4,9 @@
   reference files under tests/reference_outputs/v1_6_0/ were captured
   from the published 1.6.0 distribution (PyPI wheel, fresh virtualenv)
   on the repository's own testdocs and on a fixed audit sample; this
-  release must reproduce them byte for byte.
+  release must reproduce them byte for byte.  The CLI pins its stdout
+  and its generated report files to LF line endings and prints report
+  paths with forward slashes, so these comparisons hold on every host.
 - The wheel carries the new entry point: built into a fresh folder and
   installed into a fresh virtualenv, the ``sieve-referee-diff`` command
   runs and exits with the documented codes.
@@ -66,7 +68,9 @@ class TestExistingCliByteIdentity(unittest.TestCase):
             work = Path(tmp)
             docs = work / "audit_docs"
             docs.mkdir()
-            (docs / "claim.txt").write_text(AUDIT_TEXT, encoding="utf-8")
+            # write_bytes: 監査サンプルの改行をどの OS でも LF に固定する。
+            # write_text は Windows で CRLF を書き、char_count が参照とずれる。
+            (docs / "claim.txt").write_bytes(AUDIT_TEXT.encode("utf-8"))
             sentence = AUDIT_TEXT.split("。")[0] + "。"
             tags = {hashlib.sha256(
                 sentence.strip().encode("utf-8")).hexdigest(): AUDIT_BACKING}
