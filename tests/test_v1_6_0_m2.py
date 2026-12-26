@@ -672,8 +672,8 @@ class TestRfT10DependenciesAndDocs(unittest.TestCase):
 
         readme_en = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         readme_ja = (REPO_ROOT / "README.ja.md").read_text(encoding="utf-8")
-        self.assertIn("# Sieve Referee v1.7.0", readme_en)
-        self.assertIn("# Sieve Referee v1.7.0", readme_ja)
+        self.assertIn("# Sieve Referee v1.8.0", readme_en)
+        self.assertIn("# Sieve Referee v1.8.0", readme_ja)
 
         from dataclasses import fields
 
