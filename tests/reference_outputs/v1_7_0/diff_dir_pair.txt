@@ -1,0 +1,20 @@
+=== Version Diff (版の比較の観測) ===
+lang: ja
+old: old_dir (2 file(s))
+new: new_dir (3 file(s))
+sentences: old 4, new 5
+changes: replaced 2, added 0, removed 0, moved 0, unchanged 2
+files: added 1, removed 0
+tags: NUMBER_CHANGED 1 | HEADING_CHANGED 1
+queue: 2 item(s)
+---
+[1] notes.md REPLACED tags=HEADING_CHANGED status=pending
+    old [0:6] 4185f0aeaeb1088e: # 見出し
+    new [0:7] e197ee04e2863481: # 見出し後
+    HEADING_CHANGED new_sentences_under: 1
+[2] report.txt REPLACED tags=NUMBER_CHANGED status=pending
+    old [5:14] 9770050e3190c6e7: 数値は30%です。
+    new [5:14] f609cb33b696a184: 数値は50%です。
+    NUMBER_CHANGED removed: 30% / added: 50%
+---
+タグのない変更も出力されます(タグがないことは、変化がないことではありません)。

@@ -1,0 +1,27 @@
+[
+  {
+    "item_id": "report_a.txt",
+    "matched_peer_id": "report_b.txt",
+    "signal": "RED",
+    "mask": "1011",
+    "pattern_name": "CLUSTER_PARAPHRASE_GROUP",
+    "reason": "複数人による集団的な言い換え・単語置換グループが検出されました。"
+  },
+  {
+    "item_id": "report_a.txt",
+    "matched_peer_id": "report_c.txt",
+    "signal": "GREEN",
+    "mask": "1000",
+    "pattern_name": "STANDARD_STRUCTURE_UNIQUE",
+    "reason": "標準的な記述密度を持った独自の文章です。"
+  },
+  {
+    "item_id": "report_b.txt",
+    "matched_peer_id": "report_c.txt",
+    "signal": "RED",
+    "mask": "1011",
+    "pattern_name": "CLUSTER_PARAPHRASE_GROUP",
+    "reason": "複数人による集団的な言い換え・単語置換グループが検出されました。"
+  }
+]
+Standard HTML report generated: reports/sieve_dashboard.html

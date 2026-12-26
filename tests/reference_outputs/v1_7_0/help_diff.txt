@@ -1,0 +1,36 @@
+usage: sieve-referee-diff [-h] [--lang {ja,en,auto}] [--json-file JSON_FILE]
+                          [--only TAG] [--order {position,density}]
+                          [--review REVIEW] [--review-out REVIEW_OUT]
+                          [--audit-tags AUDIT_TAGS]
+                          [--polarity-vocab POLARITY_VOCAB]
+                          [--audit-vocab AUDIT_VOCAB]
+                          old new
+
+Deterministic sentence-level observation diff between two versions of a
+document (no AI, no judgment: tags only)
+
+positional arguments:
+  old                   旧の版(.txt か .md の UTF-8 テキスト、またはディレクトリ)
+  new                   新の版(.txt か .md の UTF-8 テキスト、またはディレクトリ)
+
+options:
+  -h, --help            show this help message and exit
+  --lang {ja,en,auto}   言語プロファイル(ja | en | auto)。既定は auto(かな文字の比率で決定論的に解決)
+  --json-file JSON_FILE
+                        結果を JSON で書き出す(キーは昇順・決定的・文の本文つき)。出力先が既存のときは終了コード 2
+  --only TAG            指定したタグを持つ変更だけを出す(複数回指定可)
+  --order {position,density}
+                        キューの順序(position=新の文書の位置順・density=タグの数の多い順)。既定は
+                        position
+  --review REVIEW       確認の状態ファイル(JSON: sentence_sha256 -> {status,
+                        note})。新の文のハッシュが旧の版で checked だった文は checked を引き継ぐ
+  --review-out REVIEW_OUT
+                        新の版の確認の状態を書き出す(次の版の比較で --review に渡せる)。出力先が既存のときは終了コード
+                        2
+  --audit-tags AUDIT_TAGS
+                        既存の確認の記録ファイル(JSON: backing/scope)。記録に現れる文は checked
+                        として引き継ぐ
+  --polarity-vocab POLARITY_VOCAB
+                        否定の語彙ファイル(1 行 1 パターン)。未指定時は既定語彙 v1
+  --audit-vocab AUDIT_VOCAB
+                        全称語彙ファイル(1 行 1 パターン)。未指定時は既定語彙 v1

@@ -1,0 +1,16 @@
+=== Version Diff (版の比較の観測) ===
+lang: ja
+old: o.md sha256: b3b5414ef3effcbc01b01e6202ed29019a7a7deff5dc6dbea84b237887e3b9ad
+new: n.md sha256: d468861d784035e992eae1800b1e20ef3f9b425ccc7d42619545292e2efc776a
+sentences: old 3, new 4
+changes: replaced 1, added 1, removed 0, moved 0, unchanged 2
+tags: POLARITY_FLIPPED 1 | ADDED_SENTENCE 1
+queue: 2 item(s)
+---
+[1] REPLACED tags=POLARITY_FLIPPED status=pending
+    old [8:19] 52bc280fd08df9cc: 月は地球の衛星である。
+    new [8:20] 0b1e98976f35435a: 月は地球の衛星ではない。
+[2] ADDED tags=ADDED_SENTENCE status=pending
+    new [29:34] 3e892499c5a5c958: 新しい文。
+---
+タグのない変更も出力されます(タグがないことは、変化がないことではありません)。

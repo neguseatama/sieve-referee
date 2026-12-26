@@ -1,0 +1,17 @@
+=== Version Diff (版の比較の観測) ===
+lang: ja
+old: rich_o.md sha256: 900243d007ad180e68a48c9ef2ebdbc69345c78543b8e9b4aaa6d7bfe6b0bfd1
+new: rich_n.md sha256: 6d6a5b81fd35bbe05290fc389dbd7c6c8a749bd5cd89bd7334422d31520f7612
+sentences: old 3, new 4
+changes: replaced 2, added 2, removed 1, moved 0, unchanged 0
+tags: NUMBER_CHANGED 1 | DATE_CHANGED 1 | QUANTIFIER_CHANGED 1 | PARENTHETICAL_CHANGED 1 | ADDED_SENTENCE 2 | REMOVED_SENTENCE 1
+queue: 1 item(s)
+---
+[1] REPLACED tags=NUMBER_CHANGED|DATE_CHANGED|PARENTHETICAL_CHANGED status=pending
+    old [0:32] 48c3fb5dd65d4d0d: 本剤は成人の30%に効果があった（n=120、2025年調査）。
+    new [0:17] f1f98f0aad11f21f: 本剤は成人の50%に効果があった。
+    NUMBER_CHANGED removed: 30%, 120, 2025 / added: 50%
+    DATE_CHANGED removed: 2025年 / added: (none)
+    PARENTHETICAL_CHANGED removed: (n=120、2025年調査) / added: (none)
+---
+タグのない変更も出力されます(タグがないことは、変化がないことではありません)。
