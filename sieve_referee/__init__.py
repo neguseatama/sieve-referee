@@ -24,7 +24,7 @@ from .quantifier_audit import (
     load_vocab_file,
 )
 
-__version__ = "1.7.0"
+__version__ = "1.8.0"
 __all__ = [
     "SieveReferee",
     "batch_evaluate",
