@@ -1,4 +1,4 @@
-# Sieve Referee v1.7.0
+# Sieve Referee v1.8.0
 
 [English](README.md) | 日本語
 
@@ -285,7 +285,7 @@ sieve-referee ./draft_dir --audit --audit-tags tags.json --fail-on-unverified
 
 ## 🔎 版の比較の観測（`sieve-referee-diff`）
 
-`sieve-referee-diff OLD NEW` は、同じ文書の 2 つの版（`.txt` / `.md`）を文単位で比べ、数値・日付・否定・全称・出典・括弧書き・追加・削除の観点で、何が変わったかを確認の順に並べます。対応づけは決定論的（変更なし → 移動 → 正規化のみ → 厳密な有理数の 2-gram 類似度の下限 1/2）で、変わった文には閉じた語彙の観測タグが付きます（事実だけ・判定なし）:
+`sieve-referee-diff OLD NEW` は、同じ文書の 2 つの版（`.txt` / `.md` / Word の `.docx` / ODT の `.odt`）を文単位で比べ、数値・日付・否定・全称・出典・括弧書き・追加・削除の観点で、何が変わったかを確認の順に並べます。対応づけは決定論的（変更なし → 移動 → 正規化のみ → 厳密な有理数の 2-gram 類似度の下限 1/2）で、変わった文には閉じた語彙の観測タグが付きます（事実だけ・判定なし）:
 
 | タグ | 報告する事実 |
 |---|---|
@@ -309,6 +309,33 @@ sieve-referee-diff ./v2.txt ./v3.txt --review state.json --review-out next.json
 ```
 
 体裁だけの変化（全角/半角・空白）は `NORMALIZATION_ONLY` として対になり、`--only NORMALIZATION_ONLY` だけで一覧できます。ディレクトリを渡すと同じ名前のファイルどうしを比べます。確認の状態は文のハッシュで引き継がれるので、前に checked にした文は次の比較でも checked のままです。タグのない変更も変更です — タグは記録された事実で、タグがないことは変化がないことを意味しません。
+
+`.docx` と `.odt` もそのまま渡せます。本文の段落（表のセルを含む・文書の順）を標準ライブラリだけで取り出し、段落の間を空行 1 つでつないで `.md` と同じ形にしてから比べます。変更履歴の追加側（`w:ins`）は本文として取り出します。画像・図・数式・ヘッダー/フッター・脚注・コメント・変更履歴の削除側は取り出さず、取り出さなかった種類は `docx_skipped comments` のような 1 行の通知で出ます（語彙は下の表）。破損した文書は閉じた語彙の語と終了コード 2 で止まります。文の位置は、入力ごとに取り出したテキスト内の位置です。
+
+| 通知の語（`DOC_SKIPPED_KINDS`） | 通知が出るもの |
+|---|---|
+| `images` | 画像・図（描画の枠ごと。図の中の文字も含みます） |
+| `math` | 数式 |
+| `headers_footers` | ヘッダー/フッター（`.docx` で検出） |
+| `footnotes` | 脚注（参照記号と本体） |
+| `comments` | コメント |
+| `tracked_deletions` | 変更履歴の削除側（`w:del` の文字） |
+
+| 誤りの語（`DOC_ERROR_WORDS`） | 意味（終了コード 2・出力ファイルなし） |
+|---|---|
+| `not_zip` | zip として読めない |
+| `no_body_xml` | 本文の XML がない |
+| `bad_xml` | 本文の XML を解釈できない |
+| `too_large` | 展開後の本文 XML が上限（32 MiB）を超える |
+
+```bash
+# Word 文書どうしを比べる（ODT も同じ形で渡せます）
+sieve-referee-diff o.docx n.docx --lang ja
+
+# 結果を、そのまま人に渡せる HTML 1 ファイルで受け取る
+# （スタイルはインライン・決定的・確認の状態つき）
+sieve-referee-diff o.md n.md --html-file report.html --lang ja
+```
 
 ## 📚 ドキュメント
 

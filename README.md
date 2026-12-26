@@ -1,4 +1,4 @@
-# Sieve Referee v1.7.0
+# Sieve Referee v1.8.0
 
 English | [日本語](README.ja.md)
 
@@ -335,7 +335,7 @@ Known limits: universal phrasings outside the vocabulary are missed (false-negat
 
 ## 🔎 Version Diff — Compare Two Revisions (`sieve-referee-diff`)
 
-`sieve-referee-diff OLD NEW` compares two versions of the same document (`.txt` / `.md`) sentence by sentence and lines up what changed in review order: where the numbers, dates, negation, universal quantifiers, citations, parentheticals, additions and removals are. The pairing is deterministic (unchanged → moved → normalization-only → a strict-rational 2-gram similarity floor of 1/2) and every changed sentence carries a closed set of observation tags — facts only, no judgment:
+`sieve-referee-diff OLD NEW` compares two versions of the same document (`.txt` / `.md` / Word `.docx` / ODT `.odt`) sentence by sentence and lines up what changed in review order: where the numbers, dates, negation, universal quantifiers, citations, parentheticals, additions and removals are. The pairing is deterministic (unchanged → moved → normalization-only → a strict-rational 2-gram similarity floor of 1/2) and every changed sentence carries a closed set of observation tags — facts only, no judgment:
 
 | Tag | What it reports |
 |---|---|
@@ -359,6 +359,33 @@ sieve-referee-diff ./v2.txt ./v3.txt --review state.json --review-out next.json
 ```
 
 Styling-only changes (full-width/half-width, spacing) pair as `NORMALIZATION_ONLY` and can be listed alone with `--only NORMALIZATION_ONLY`. Directories are compared file by file under the same name. The review state (`pending`/`checked`) inherits by sentence hash, so a sentence you already checked stays checked in the next comparison. A change without any tag is still a change — tags are recorded facts, and their absence is not a clean bill.
+
+Word (`.docx`) and ODT (`.odt`) documents are accepted as-is: the body paragraphs (including table cells, in document order) are extracted with the standard library only and joined with one blank line into the same shape as a `.md` input. The insertion side of tracked changes (`w:ins`) is extracted as body text. Pictures, figures, formulas, headers/footers, footnotes, comments and the deletion side of tracked changes are not extracted; each skipped kind is announced with a one-line notice such as `docx_skipped comments` (the closed vocabularies below). A broken document stops with a closed-vocabulary word and exit code 2. Sentence positions refer to the extracted text of each input.
+
+| Notice word (`DOC_SKIPPED_KINDS`) | Reported for |
+|---|---|
+| `images` | Pictures and figures (the whole drawing frame, including text inside it) |
+| `math` | Formulas |
+| `headers_footers` | Headers and footers (detected in `.docx`) |
+| `footnotes` | Footnotes (reference marks and bodies) |
+| `comments` | Comments |
+| `tracked_deletions` | The deletion side of tracked changes (`w:del` text) |
+
+| Error word (`DOC_ERROR_WORDS`) | Meaning (exit code 2, no output file) |
+|---|---|
+| `not_zip` | The file cannot be read as a zip archive |
+| `no_body_xml` | The body XML part is missing |
+| `bad_xml` | The body XML cannot be parsed |
+| `too_large` | The extracted body XML exceeds the limit (32 MiB) |
+
+```bash
+# Compare Word documents (ODT documents work the same way)
+sieve-referee-diff o.docx n.docx --lang ja
+
+# Receive the result as a single self-contained HTML file ready to share
+# (inline styles, deterministic bytes, per-item review status)
+sieve-referee-diff o.md n.md --html-file report.html --lang ja
+```
 
 ## ⚠️ Known Limitation: Threshold Calibration Is Japanese-Specific
 

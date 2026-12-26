@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-26
+
+### Added
+- `sieve-referee-diff` accepts Word (`.docx`) and ODT (`.odt`) documents:
+  body paragraphs (including table cells, in document order) are extracted
+  with the standard library only, skipped element kinds are announced with
+  the closed `docx_skipped` / `odt_skipped` notice words, and broken
+  documents stop with a closed `DOC_ERROR_WORDS` vocabulary word and exit
+  code 2.
+- `--html-file PATH` writes the report as a single self-contained HTML
+  file with inline styles, per-item review status and deterministic bytes.
+- The closed vocabularies `DOC_SKIPPED_KINDS` and `DOC_ERROR_WORDS` are
+  exported from the package.
+
+### Changed
+- Version bumped to 1.8.0; README (en/ja) documents the document inputs
+  and the HTML report.
+
 ## [1.7.0] - 2026-12-21
 
 ### Added

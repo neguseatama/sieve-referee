@@ -2,20 +2,28 @@
 
 既存の sieve-referee コマンド(平らな CLI)は 1 バイトも変えない。この
 モジュールは別のコマンドとして、同じ文書の 2 つの版(.txt・.md の UTF-8
-テキスト)を比べる。ディレクトリを渡したときは、同じ名前のファイルどうしを
-比べ、片方にだけあるファイルは件数(files_added・files_removed)に出す。
+テキストと、Word の .docx・ODT の .odt)を比べる。ディレクトリを渡した
+ときは、同じ名前のファイルどうしを比べ、片方にだけあるファイルは件数
+(files_added・files_removed)に出す。文書(.docx・.odt)は単一ファイルの
+入力として受け、本文の段落を取り出して(.docx・.odt の取り出しの詳細は
+sieve_referee.doc_input)から .md と同じ形で比べる。取り出さなかった
+要素の種類は、通知の言葉(docx_skipped comments など)を標準出力に
+1 行ずつ出す。
 
 出力は決定論的(同じ入力で同じ出力)。--json-file の JSON はキーが昇順で、
 文の本文は Referee の既存の出力と同じ流儀で載せる。標準出力の人間用
 レポートは、件数と確認の順路(キュー)の各項目(通し番号・種類・タグ・旧と
-新の文・細目・確認の状態)を出す。
+新の文・細目・確認の状態)を出す。--html-file は、同じ内容を自己完結の
+HTML 1 ファイル(外部の読み込みなし・script なし・スタイルはインライン)
+で書き出す(sieve_referee.diff_html)。HTML の入力の名前は末尾のみ載せる。
 
-入力は UTF-8 に限る(他の符号は「読めない」扱い。BOM だけは受け入れる)。
-元のファイルは変更しない。出力先が既存のときは何もせず終了コード 2 で
-止める。
+テキストの入力は UTF-8 に限る(他の符号は「読めない」扱い。BOM だけは
+受け入れる)。元のファイルは変更しない。出力先が既存のときは何もせず
+終了コード 2 で止める。
 
 終了コード: 0 成功(変更があっても 0)・2 誤り(入力が読めない・UTF-8 で
-ない・出力先が既存・語彙や確認の状態が不正・引数の誤り)。
+ない・文書として読めない・出力先が既存・語彙や確認の状態が不正・引数の
+誤り)。
 """
 import argparse
 import hashlib
@@ -35,16 +43,26 @@ from .diff_engine import (
     load_diff_vocab_file,
     load_review_file,
 )
+from .diff_html import render_diff_html
+from .doc_input import read_document_text
 
 _INPUT_SUFFIXES = (".txt", ".md")
 
+# 単一ファイルの入力として受け付ける文書の拡張子(ディレクトリの走査は
+# 従来どおり .txt と .md に限る)。
+_DOC_SUFFIXES = (".docx", ".odt")
 
-def _read_bundle(path: Path, display: str) -> Tuple[Dict[str, str], Dict[str, str], bool]:
-    """入力を (名前 -> 本文, 名前 -> sha256, ディレクトリか) で返す。
+
+def _read_bundle(path: Path, display: str,
+                 ) -> Tuple[Dict[str, str], Dict[str, str], bool, Tuple[str, ...]]:
+    """入力を (名前 -> 本文, 名前 -> sha256, ディレクトリか, 通知の行)
+    で返す。
 
     ファイルは 1 件・ディレクトリは .txt と .md を名前の昇順で読む。
     大文字小文字を区別しないファイルシステムでも実際のつづりの一覧
-    (os.listdir)で照合する。読めない・UTF-8 でない入力は DiffInputError。
+    (os.listdir)で照合する。読めない・UTF-8 でない・文書として読めない
+    入力は DiffInputError。通知の行は文書(.docx・.odt)の入力だけで、
+    取り出さなかった要素の種類を DOC_SKIPPED_KINDS の宣言順で載せる。
     """
     if not path.exists():
         raise DiffInputError("input not found: %s" % display)
@@ -63,16 +81,21 @@ def _read_bundle(path: Path, display: str) -> Tuple[Dict[str, str], Dict[str, st
                 raise DiffInputError("input is not readable: %s" % name)
             documents[name] = _decode_text(raw, name)
             shas[name] = _sha256_hex(raw)
-        return documents, shas, True
+        return documents, shas, True, ()
     if not path.is_file():
         raise DiffInputError("input is not a regular file: %s" % display)
     try:
         raw = path.read_bytes()
     except OSError:
         raise DiffInputError("input is not readable: %s" % display)
-    text = _decode_text(raw, display)
+    suffix = path.suffix.lower()
+    if suffix in _DOC_SUFFIXES:
+        text, notices = read_document_text(raw, display, suffix)
+    else:
+        text = _decode_text(raw, display)
+        notices = ()
     name = path.name
-    return {name: text}, {name: _sha256_hex(raw)}, False
+    return {name: text}, {name: _sha256_hex(raw)}, False, notices
 
 
 def _decode_text(raw: bytes, display: str) -> str:
@@ -118,8 +141,14 @@ def _format_item(change: Dict) -> List[str]:
     return lines
 
 
-def format_diff_report(result, old_display: str, new_display: str) -> str:
-    """人間用のレポート(標準出力)。件数と、キューの各項目を出す。"""
+def format_diff_report(result, old_display: str, new_display: str,
+                       old_notices: Tuple[str, ...] = (),
+                       new_notices: Tuple[str, ...] = ()) -> str:
+    """人間用のレポート(標準出力)。件数と、キューの各項目を出す。
+
+    old_notices / new_notices は、文書入力で取り出さなかった要素の種類の
+    通知の行(docx_skipped comments など)。入力の行の直後に載せる。
+    """
     payload = result.payload
     counts = payload["counts"]
     is_directory = isinstance(payload["old_sha256"], dict)
@@ -134,8 +163,10 @@ def format_diff_report(result, old_display: str, new_display: str) -> str:
     else:
         lines.append("old: %s sha256: %s" % (old_display,
                                              payload["old_sha256"]))
+        lines.extend(old_notices)
         lines.append("new: %s sha256: %s" % (new_display,
                                              payload["new_sha256"]))
+        lines.extend(new_notices)
     lines.append("sentences: old %d, new %d" % (
         result.old_sentence_count, result.new_sentence_count))
     lines.append("changes: replaced %d, added %d, removed %d, moved %d, "
@@ -171,11 +202,11 @@ def main(argv=None) -> int:
                     "between two versions of a document (no AI, no "
                     "judgment: tags only)")
     parser.add_argument("old", type=str,
-                        help="旧の版(.txt か .md の UTF-8 テキスト、または"
-                             "ディレクトリ)")
+                        help="旧の版(.txt・.md のテキスト、.docx・.odt の"
+                             "文書、またはディレクトリ)")
     parser.add_argument("new", type=str,
-                        help="新の版(.txt か .md の UTF-8 テキスト、または"
-                             "ディレクトリ)")
+                        help="新の版(.txt・.md のテキスト、.docx・.odt の"
+                             "文書、またはディレクトリ)")
     parser.add_argument("--lang", type=str, default="auto",
                         choices=("ja", "en", "auto"),
                         help="言語プロファイル(ja | en | auto)。既定は auto"
@@ -183,6 +214,10 @@ def main(argv=None) -> int:
     parser.add_argument("--json-file", type=str, default=None,
                         help="結果を JSON で書き出す(キーは昇順・決定的・"
                              "文の本文つき)。出力先が既存のときは終了コード 2")
+    parser.add_argument("--html-file", type=str, default=None,
+                        help="結果を自己完結の HTML 1 ファイルで書き出す"
+                             "(外部の読み込みなし・スタイルはインライン・"
+                             "決定的)。出力先が既存のときは終了コード 2")
     parser.add_argument("--only", action="append", default=None,
                         choices=ALL_TAGS, metavar="TAG",
                         help="指定したタグを持つ変更だけを出す(複数回指定可)")
@@ -209,7 +244,7 @@ def main(argv=None) -> int:
                              "既定語彙 v1")
     args = parser.parse_args(argv)
 
-    for target in (args.json_file, args.review_out):
+    for target in (args.json_file, args.review_out, args.html_file):
         if target and Path(target).exists():
             print("Error: output file already exists: %s" % target,
                   file=sys.stderr)
@@ -218,8 +253,10 @@ def main(argv=None) -> int:
     old_path = Path(args.old)
     new_path = Path(args.new)
     try:
-        old_documents, old_shas, old_is_dir = _read_bundle(old_path, args.old)
-        new_documents, new_shas, new_is_dir = _read_bundle(new_path, args.new)
+        old_documents, old_shas, old_is_dir, old_notices = _read_bundle(
+            old_path, args.old)
+        new_documents, new_shas, new_is_dir, new_notices = _read_bundle(
+            new_path, args.new)
         if old_is_dir != new_is_dir:
             raise DiffInputError(
                 "inputs must both be files or both be directories")
@@ -268,7 +305,17 @@ def main(argv=None) -> int:
                        sort_keys=True),
             encoding="utf-8")
         print("Review state saved to: %s" % args.review_out)
-    print(format_diff_report(result, args.old, args.new))
+    if args.html_file:
+        html_path = Path(args.html_file)
+        html_path.parent.mkdir(parents=True, exist_ok=True)
+        # newline="\n": 生成物の改行を全 OS で LF に固定する。
+        with open(html_path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(render_diff_html(
+                result, Path(args.old).name, Path(args.new).name,
+                old_notices, new_notices))
+        print("HTML report saved to: %s" % args.html_file)
+    print(format_diff_report(result, args.old, args.new,
+                             old_notices, new_notices))
     return 0
 
 

@@ -657,14 +657,14 @@ class TestRfT10DependenciesAndDocs(unittest.TestCase):
         pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertNotIn("sieve-core-engine", pyproject)
         self.assertIn("dependencies = []", pyproject)
-        self.assertIn('version = "1.7.0"', pyproject)
+        self.assertIn('version = "1.8.0"', pyproject)
         # PEP 639 form kept (do not regress while editing pyproject)
         self.assertIn('license = "MIT"', pyproject)
         self.assertIn('license-files = ["LICENSE"]', pyproject)
         self.assertIn('setuptools>=77.0', pyproject)
 
         init_py = (REPO_ROOT / "sieve_referee" / "__init__.py").read_text(encoding="utf-8")
-        self.assertIn('__version__ = "1.7.0"', init_py)
+        self.assertIn('__version__ = "1.8.0"', init_py)
 
         for src in (REPO_ROOT / "sieve_referee").glob("*.py"):
             self.assertNotIn("sieve_core", src.read_text(encoding="utf-8"),
@@ -672,8 +672,8 @@ class TestRfT10DependenciesAndDocs(unittest.TestCase):
 
         readme_en = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         readme_ja = (REPO_ROOT / "README.ja.md").read_text(encoding="utf-8")
-        self.assertIn("# Sieve Referee v1.7.0", readme_en)
-        self.assertIn("# Sieve Referee v1.7.0", readme_ja)
+        self.assertIn("# Sieve Referee v1.8.0", readme_en)
+        self.assertIn("# Sieve Referee v1.8.0", readme_ja)
 
         from dataclasses import fields
 

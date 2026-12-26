@@ -413,7 +413,7 @@ class TestDiffCli(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         payload = json.loads(json_path.read_text(encoding="utf-8"))
         self.assertEqual(list(payload.keys()), sorted(payload.keys()))
-        self.assertEqual(payload["version"], "1.7.0")
+        self.assertEqual(payload["version"], "1.8.0")
         self.assertEqual(payload["old_sha256"],
                          "900243d007ad180e68a48c9ef2ebdbc69345c78543b8e9b4aaa6d7bfe6b0bfd1")
         state = json.loads(review_path.read_text(encoding="utf-8"))

@@ -1,0 +1,14 @@
+=== Version Diff (版の比較の観測) ===
+lang: en
+old: o.md sha256: b3b5414ef3effcbc01b01e6202ed29019a7a7deff5dc6dbea84b237887e3b9ad
+new: n.md sha256: d468861d784035e992eae1800b1e20ef3f9b425ccc7d42619545292e2efc776a
+sentences: old 2, new 2
+changes: replaced 1, added 0, removed 0, moved 0, unchanged 1
+tags: (none)
+queue: 1 item(s)
+---
+[1] REPLACED tags=(none) status=pending
+    old [8:29] f23c5a78b958ef41: 月は地球の衛星である。全ての鳥は飛べる。
+    new [8:35] 8973de0d8d0e2874: 月は地球の衛星ではない。全ての鳥は飛べる。新しい文。
+---
+タグのない変更も出力されます(タグがないことは、変化がないことではありません)。

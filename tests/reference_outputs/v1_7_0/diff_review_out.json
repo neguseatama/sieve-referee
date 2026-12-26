@@ -1,0 +1,15 @@
+{
+  "0b1e98976f35435a2534064de98528a623a6f4008f4aa63e2a516756c98842b1": {
+    "status": "checked"
+  },
+  "1dad505f8b1c329f6b642834cae97fede65ad4807d1683f1d8a37c4b536b1417": {
+    "status": "pending"
+  },
+  "307bd769e8d96992e48fd08f0c6c60c2e64ab1982659d05a01f84e235c19d249": {
+    "status": "pending"
+  },
+  "3e892499c5a5c958c1fbea633784cc24daf42e570f740de3b29d0f4ff630aa07": {
+    "note": "利用者の確認",
+    "status": "checked"
+  }
+}

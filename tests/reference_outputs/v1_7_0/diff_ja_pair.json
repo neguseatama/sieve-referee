@@ -1,0 +1,70 @@
+{
+  "changes": [
+    {
+      "details": {},
+      "kind": "REPLACED",
+      "new": {
+        "end": 20,
+        "sentence_sha256": "0b1e98976f35435a2534064de98528a623a6f4008f4aa63e2a516756c98842b1",
+        "start": 8,
+        "text": "月は地球の衛星ではない。"
+      },
+      "old": {
+        "end": 19,
+        "sentence_sha256": "52bc280fd08df9cc51eb919a1e8b449dbd2d9f1f8259b6ae630803b2538eba5a",
+        "start": 8,
+        "text": "月は地球の衛星である。"
+      },
+      "seq": 1,
+      "status": "pending",
+      "tags": [
+        "POLARITY_FLIPPED"
+      ]
+    },
+    {
+      "details": {},
+      "kind": "ADDED",
+      "new": {
+        "end": 34,
+        "sentence_sha256": "3e892499c5a5c958c1fbea633784cc24daf42e570f740de3b29d0f4ff630aa07",
+        "start": 29,
+        "text": "新しい文。"
+      },
+      "old": null,
+      "seq": 2,
+      "status": "pending",
+      "tags": [
+        "ADDED_SENTENCE"
+      ]
+    }
+  ],
+  "counts": {
+    "added": 1,
+    "files_added": 0,
+    "files_removed": 0,
+    "moved": 0,
+    "removed": 0,
+    "replaced": 1,
+    "tags": {
+      "ADDED_SENTENCE": 1,
+      "CITATION_CHANGED": 0,
+      "DATE_CHANGED": 0,
+      "HEADING_CHANGED": 0,
+      "NORMALIZATION_ONLY": 0,
+      "NUMBER_CHANGED": 0,
+      "PARENTHETICAL_CHANGED": 0,
+      "POLARITY_FLIPPED": 1,
+      "QUANTIFIER_CHANGED": 0,
+      "REMOVED_SENTENCE": 0
+    },
+    "unchanged": 2
+  },
+  "lang": "ja",
+  "new_sha256": "d468861d784035e992eae1800b1e20ef3f9b425ccc7d42619545292e2efc776a",
+  "old_sha256": "b3b5414ef3effcbc01b01e6202ed29019a7a7deff5dc6dbea84b237887e3b9ad",
+  "queue": [
+    1,
+    2
+  ],
+  "version": "1.7.0"
+}

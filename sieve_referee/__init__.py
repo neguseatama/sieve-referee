@@ -9,6 +9,8 @@ from .models import EvaluationResult, SignalColor
 from .diff_engine import ALL_TAGS as ALL_TAGS
 from .diff_engine import VersionDiffResult as VersionDiffResult
 from .diff_engine import diff_documents as diff_documents
+from .doc_input import DOC_ERROR_WORDS as DOC_ERROR_WORDS
+from .doc_input import DOC_SKIPPED_KINDS as DOC_SKIPPED_KINDS
 from .quantifier_audit import (
     DEFAULT_MODIFIER_VOCAB,
     DEFAULT_MODIFIER_VOCAB_EN,
@@ -22,13 +24,15 @@ from .quantifier_audit import (
     load_vocab_file,
 )
 
-__version__ = "1.7.0"
+__version__ = "1.8.0"
 __all__ = [
     "SieveReferee",
     "batch_evaluate",
     "ALL_TAGS",
     "VersionDiffResult",
     "diff_documents",
+    "DOC_SKIPPED_KINDS",
+    "DOC_ERROR_WORDS",
     "EvaluationResult",
     "SignalColor",
     "DEFAULT_VOCAB",
