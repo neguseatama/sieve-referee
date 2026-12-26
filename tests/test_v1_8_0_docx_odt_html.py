@@ -383,7 +383,7 @@ class TestDocumentErrors(_CliCase):
 
     def _assert_error(self, proc, word, name):
         self.assertEqual(proc.returncode, 2, proc.stdout)
-        self.assertEqual(proc.stderr.decode("utf-8"),
+        self.assertEqual(proc.stderr.decode("utf-8").replace("\r\n", "\n"),
                          "Error: %s: %s\n" % (word, name))
 
     def test_broken_documents_stop_with_the_vocabulary_words(self):  # RF-T26
